@@ -2,5 +2,12 @@
   <footer class="footer no-print">
     <p>ShopEase - simple inventory &amp; billing</p>
   </footer>
+
+  <!-- Flash alerts disappear automatically after 4 seconds -->
+  <script>
+    setTimeout(function () {
+      document.querySelectorAll('.alert').forEach(function (a) { a.remove(); });
+    }, 4000);
+  </script>
 </body>
 </html>

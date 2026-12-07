@@ -7,20 +7,33 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <nav class="navbar no-print">
-    <a href="/" class="brand">ShopEase</a>
-    <div class="nav-links">
+  <header class="navbar no-print">
+    <a href="/" class="brand">🛒 ShopEase</a>
+    <nav class="nav-links">
       <a href="/">Dashboard</a>
       <a href="/products">Products</a>
       <a href="/bills/new">New Bill</a>
       <a href="/bills">Sales History</a>
-    </div>
-  </nav>
+    </nav>
+  </header>
+
+  <!-- Highlight the nav link matching the current page -->
+  <script>
+    document.querySelectorAll('.nav-links a').forEach(function (a) {
+      if (a.getAttribute('href') === location.pathname) a.classList.add('active');
+    });
+  </script>
 
   <main class="container">
     <% if (success && success.length) { %>
-      <div class="flash flash-success"><%= success %></div>
+      <div class="alert alert-success">
+        ✅ <span><%= success %></span>
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+      </div>
     <% } %>
     <% if (error && error.length) { %>
-      <div class="flash flash-error"><%= error %></div>
+      <div class="alert alert-error">
+        ⚠️ <span><%= error %></span>
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+      </div>
     <% } %>

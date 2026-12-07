@@ -1,42 +1,54 @@
 <%- include('../partials/header') %>
 
-<div class="card">
+<div class="page-header">
   <h1>New Bill</h1>
+  <p class="subtitle">Pick products, set quantities and generate the bill</p>
+</div>
 
-  <!-- Normal POST form; billing.js fills the hidden cartData input as JSON -->
-  <form method="POST" action="/bills" id="bill-form">
+<!-- Normal POST form; billing.js fills the hidden cartData input as JSON -->
+<form method="POST" action="/bills" id="bill-form" class="bill-grid">
+  <!-- Left card: customer + product picker -->
+  <div class="card">
+    <h2>Bill Details</h2>
+
     <label for="customer_name">Customer name (optional)</label>
     <input type="text" id="customer_name" name="customer_name" placeholder="Walk-in customer">
 
+    <label for="product-select">Product</label>
+    <select id="product-select">
+      <option value="">-- Select product --</option>
+      <% products.forEach(function(p) { %>
+        <option value="<%= p.id %>" data-name="<%= p.name %>"
+                data-price="<%= p.price %>" data-stock="<%= p.quantity %>">
+          <%= p.name %> (Rs <%= Number(p.price).toFixed(2) %>, stock: <%= p.quantity %>)
+        </option>
+      <% }); %>
+    </select>
+
     <div class="bill-row">
       <div>
-        <label for="product-select">Product</label>
-        <select id="product-select">
-          <option value="">-- Select product --</option>
-          <% products.forEach(function(p) { %>
-            <option value="<%= p.id %>" data-name="<%= p.name %>"
-                    data-price="<%= p.price %>" data-stock="<%= p.quantity %>">
-              <%= p.name %> (Rs <%= Number(p.price).toFixed(2) %>, stock: <%= p.quantity %>)
-            </option>
-          <% }); %>
-        </select>
-      </div>
-      <div style="max-width:120px;">
-        <label for="quantity">Qty</label>
+        <label for="quantity">Quantity</label>
         <input type="number" id="quantity" min="1" value="1">
       </div>
       <div>
         <button type="button" id="add-btn" class="btn">Add to bill</button>
       </div>
     </div>
+  </div>
 
+  <!-- Right card: cart + total + generate -->
+  <div class="card cart-card">
+    <h2>Cart</h2>
     <div id="cart-list"></div>
+    <% if (products.length === 0) { %>
+      <p class="muted">No products in stock. Add products first.</p>
+    <% } %>
     <p id="grand-total">Total: Rs 0.00</p>
 
     <input type="hidden" name="cartData" id="cart-data" value="[]">
     <button type="submit" id="generate-btn" class="btn" disabled>Generate Bill</button>
-  </form>
-</div>
+  </div>
+</form>
 
 <script src="/billing.js"></script>
 <%- include('../partials/footer') %>

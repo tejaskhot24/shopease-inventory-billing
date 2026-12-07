@@ -1,16 +1,24 @@
 <%- include('partials/header') %>
 
-<!-- Today's summary cards -->
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p class="subtitle">Today's overview at a glance</p>
+</div>
+
+<!-- Stat cards -->
 <div class="stats">
   <div class="card stat-card">
+    <div class="stat-icon">💰</div>
     <h3>Today's Sales</h3>
     <p class="stat-value">₹<%= Number(summary.total_sales).toFixed(2) %></p>
   </div>
   <div class="card stat-card">
+    <div class="stat-icon">🧾</div>
     <h3>Bills Today</h3>
     <p class="stat-value"><%= summary.bill_count %></p>
   </div>
   <div class="card stat-card">
+    <div class="stat-icon">⚠️</div>
     <h3>Low-Stock Items</h3>
     <p class="stat-value"><%= lowStock.length %></p>
   </div>
@@ -21,23 +29,28 @@
   <div class="card">
     <h2>Low Stock Alerts</h2>
     <% if (lowStock.length === 0) { %>
-      <p>All products are well stocked.</p>
+      <div class="empty-state" style="padding:24px;">
+        <div class="empty-icon">✅</div>
+        <p>All products are well stocked.</p>
+      </div>
     <% } else { %>
-      <table>
-        <thead>
-          <tr><th>Name</th><th>Qty</th><th>Threshold</th><th></th></tr>
-        </thead>
-        <tbody>
-          <% lowStock.forEach(function(p) { %>
-            <tr class="low-stock">
-              <td><%= p.name %></td>
-              <td><%= p.quantity %></td>
-              <td><%= p.low_stock_threshold %></td>
-              <td><a href="/products/<%= p.id %>/edit" class="btn btn-sm">Edit</a></td>
-            </tr>
-          <% }); %>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th class="num">Qty</th><th class="num">Threshold</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% lowStock.forEach(function(p) { %>
+              <tr class="low-stock">
+                <td><%= p.name %></td>
+                <td class="num"><%= p.quantity %> <span class="badge badge-danger">Low stock</span></td>
+                <td class="num"><%= p.low_stock_threshold %></td>
+                <td><a href="/products/<%= p.id %>/edit" class="btn btn-secondary btn-sm">Edit</a></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
     <% } %>
   </div>
 
@@ -45,21 +58,26 @@
   <div class="card">
     <h2>Top 5 Selling Items</h2>
     <% if (topSellers.length === 0) { %>
-      <p>No sales yet. Generate a bill to see top sellers here.</p>
+      <div class="empty-state" style="padding:24px;">
+        <div class="empty-icon">📈</div>
+        <p>No sales yet. Generate a bill to see top sellers here.</p>
+      </div>
     <% } else { %>
-      <table>
-        <thead>
-          <tr><th>Product</th><th>Qty Sold</th></tr>
-        </thead>
-        <tbody>
-          <% topSellers.forEach(function(t) { %>
-            <tr>
-              <td><%= t.name %></td>
-              <td><%= Number(t.sold) %></td>
-            </tr>
-          <% }); %>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Product</th><th class="num">Qty Sold</th></tr>
+          </thead>
+          <tbody>
+            <% topSellers.forEach(function(t) { %>
+              <tr>
+                <td><%= t.name %></td>
+                <td class="num"><%= Number(t.sold) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
     <% } %>
   </div>
 </div>

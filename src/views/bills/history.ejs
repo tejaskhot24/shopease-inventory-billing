@@ -1,40 +1,51 @@
 <%- include('../partials/header') %>
 
-<div class="card">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
+<div class="page-header-row">
+  <div>
     <h1>Sales History</h1>
-    <a href="/bills/new" class="btn">+ New Bill</a>
+    <p class="subtitle">All generated bills, newest first</p>
   </div>
+  <a href="/bills/new" class="btn">+ New Bill</a>
+</div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Bill #</th>
-        <th>Date &amp; Time</th>
-        <th>Customer</th>
-        <th>Items</th>
-        <th>Total</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% bills.forEach(function(b) { %>
-        <tr>
-          <td><%= b.id %></td>
-          <td><%= new Date(b.created_at).toLocaleString('en-IN',
-                { day: 'numeric', month: 'short', year: 'numeric',
-                  hour: 'numeric', minute: '2-digit', hour12: true }) %></td>
-          <td><%= b.customer_name || 'Walk-in' %></td>
-          <td><%= b.item_count %></td>
-          <td>₹<%= Number(b.total).toFixed(2) %></td>
-          <td><a href="/bills/<%= b.id %>" class="btn btn-sm">View</a></td>
-        </tr>
-      <% }); %>
-      <% if (bills.length === 0) { %>
-        <tr><td colspan="6">No bills yet.</td></tr>
-      <% } %>
-    </tbody>
-  </table>
+<div class="card">
+  <% if (bills.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">🧾</div>
+      <h2>No bills yet</h2>
+      <p>Generate your first bill to see it here.</p>
+      <a href="/bills/new" class="btn">+ New Bill</a>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Bill #</th>
+            <th>Date &amp; Time</th>
+            <th>Customer</th>
+            <th class="num">Items</th>
+            <th class="num">Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bills.forEach(function(b) { %>
+            <tr>
+              <td><%= b.id %></td>
+              <td><%= new Date(b.created_at).toLocaleString('en-IN',
+                    { day: 'numeric', month: 'short', year: 'numeric',
+                      hour: 'numeric', minute: '2-digit', hour12: true }) %></td>
+              <td><% if (b.customer_name) { %><%= b.customer_name %><% } else { %><span class="muted">Walk-in</span><% } %></td>
+              <td class="num"><%= b.item_count %></td>
+              <td class="num">₹<%= Number(b.total).toFixed(2) %></td>
+              <td><a href="/bills/<%= b.id %>" class="btn btn-secondary btn-sm">View</a></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
 </div>
 
 <%- include('../partials/footer') %>

@@ -1,55 +1,69 @@
 <%- include('../partials/header') %>
 
-<div class="card">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
+<div class="page-header-row">
+  <div>
     <h1>Products</h1>
-    <a href="/products/new" class="btn">+ Add Product</a>
+    <p class="subtitle">Manage your shop's inventory</p>
   </div>
+  <a href="/products/new" class="btn">+ Add Product</a>
+</div>
 
-  <!-- Search box: submits a GET to the same page with ?search= -->
+<div class="card">
+  <!-- Search box -->
   <form method="GET" action="/products" class="search-form">
     <input type="text" name="search" placeholder="Search by name..."
-           value="<%= search %>" style="max-width:300px;">
+           value="<%= search %>" aria-label="Search products">
     <button type="submit" class="btn">Search</button>
     <% if (search) { %>
-      <a href="/products" class="btn" style="background:#888;">Clear</a>
+      <a href="/products" class="btn btn-secondary">Clear</a>
     <% } %>
   </form>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Category</th>
-        <th>Price</th>
-        <th>Quantity</th>
-        <th>Low-stock threshold</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% products.forEach(function(p) { %>
-        <% var lowStock = p.quantity <= p.low_stock_threshold; %>
-        <tr class="<%= lowStock ? 'low-stock' : '' %>">
-          <td><%= p.name %></td>
-          <td><%= p.category || '-' %></td>
-          <td>₹<%= Number(p.price).toFixed(2) %></td>
-          <td><%= p.quantity %></td>
-          <td><%= p.low_stock_threshold %></td>
-          <td>
-            <a href="/products/<%= p.id %>/edit" class="btn btn-sm">Edit</a>
-            <form method="POST" action="/products/<%= p.id %>?_method=DELETE" class="inline"
-                  onsubmit="return confirm('Delete <%= p.name %>?');">
-              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-            </form>
-          </td>
-        </tr>
-      <% }); %>
-      <% if (products.length === 0) { %>
-        <tr><td colspan="6">No products found.</td></tr>
-      <% } %>
-    </tbody>
-  </table>
+  <% if (products.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h2><%= search ? 'No products found' : 'No products yet' %></h2>
+      <p><%= search ? 'Try a different search term.' : 'Add your first product to get started.' %></p>
+      <a href="/products/new" class="btn">+ Add Product</a>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th class="num">Price</th>
+            <th class="num">Quantity</th>
+            <th class="num">Threshold</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach(function(p) { %>
+            <% var lowStock = p.quantity <= p.low_stock_threshold; %>
+            <tr class="<%= lowStock ? 'low-stock' : '' %>">
+              <td><%= p.name %></td>
+              <td><%= p.category || '-' %></td>
+              <td class="num">₹<%= Number(p.price).toFixed(2) %></td>
+              <td class="num">
+                <%= p.quantity %>
+                <% if (lowStock) { %><span class="badge badge-danger">Low stock</span><% } %>
+              </td>
+              <td class="num"><%= p.low_stock_threshold %></td>
+              <td>
+                <a href="/products/<%= p.id %>/edit" class="btn btn-secondary btn-sm">Edit</a>
+                <form method="POST" action="/products/<%= p.id %>?_method=DELETE" class="inline"
+                      onsubmit="return confirm('Delete <%= p.name %>?');">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
 </div>
 
 <%- include('../partials/footer') %>

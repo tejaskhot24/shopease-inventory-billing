@@ -1,43 +1,49 @@
 <%- include('../partials/header') %>
 
-<div class="card" id="receipt">
-  <div style="text-align:center; margin-bottom:1rem;">
+<div class="receipt card">
+  <div class="receipt-head">
     <h1>ShopEase</h1>
-    <p>Your friendly neighbourhood store</p>
+    <p class="muted">Your friendly neighbourhood store</p>
   </div>
 
-  <table>
+  <table class="receipt-meta">
     <tr><th>Bill #</th><td><%= bill.id %></td></tr>
-    <tr><th>Date</th><td><%= new Date(bill.created_at).toLocaleString() %></td></tr>
+    <tr><th>Date</th><td><%= new Date(bill.created_at).toLocaleString('en-IN',
+          { day: 'numeric', month: 'short', year: 'numeric',
+            hour: 'numeric', minute: '2-digit', hour12: true }) %></td></tr>
     <tr><th>Customer</th><td><%= bill.customer_name || 'Walk-in' %></td></tr>
   </table>
 
-  <table>
-    <thead>
-      <tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>
-    </thead>
-    <tbody>
-      <% items.forEach(function(item) { %>
-        <tr>
-          <td><%= item.name %></td>
-          <td><%= item.quantity %></td>
-          <td>₹<%= Number(item.price_at_sale).toFixed(2) %></td>
-          <td>₹<%= (Number(item.price_at_sale) * item.quantity).toFixed(2) %></td>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr>
+      </thead>
+      <tbody>
+        <% items.forEach(function(item) { %>
+          <tr>
+            <td><%= item.name %></td>
+            <td class="num"><%= item.quantity %></td>
+            <td class="num">₹<%= Number(item.price_at_sale).toFixed(2) %></td>
+            <td class="num">₹<%= (Number(item.price_at_sale) * item.quantity).toFixed(2) %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+      <tfoot>
+        <tr class="receipt-total">
+          <th colspan="3" style="text-align:right;">Grand Total</th>
+          <th class="num">₹<%= Number(bill.total).toFixed(2) %></th>
         </tr>
-      <% }); %>
-    </tbody>
-    <tfoot>
-      <tr><th colspan="3" style="text-align:right;">Grand Total</th>
-          <th>₹<%= Number(bill.total).toFixed(2) %></th></tr>
-    </tfoot>
-  </table>
+      </tfoot>
+    </table>
+  </div>
 
-  <p style="text-align:center; margin-top:1rem;">Thank you for shopping with us!</p>
+  <p class="receipt-foot">Thank you for shopping with us!</p>
 
-  <div class="no-print" style="margin-top:1rem; display:flex; gap:0.6rem;">
-    <button class="btn" onclick="window.print()">Print</button>
-    <a href="/bills/new" class="btn">New Bill</a>
-    <a href="/bills" class="btn" style="background:#888;">Sales History</a>
+  <div class="receipt-actions no-print">
+    <button class="btn" onclick="window.print()">🖨️ Print</button>
+    <a href="/bills/new" class="btn">+ New Bill</a>
+    <a href="/bills" class="btn btn-secondary">Sales History</a>
   </div>
 </div>
 
