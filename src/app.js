@@ -36,7 +36,7 @@ app.get('/', (req, res) => {
 });
 
 // Routes will be added in later phases:
-// app.use('/products', require('./routes/products'));
+app.use('/products', require('./routes/products'));
 // app.use('/bills', require('./routes/bills'));
 // app.use('/', require('./routes/dashboard'));
 
