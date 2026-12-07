@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h1>Sales History</h1>
+    <a href="/bills/new" class="btn">+ New Bill</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Bill #</th>
+        <th>Date &amp; Time</th>
+        <th>Customer</th>
+        <th>Items</th>
+        <th>Total</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% bills.forEach(function(b) { %>
+        <tr>
+          <td><%= b.id %></td>
+          <td><%= new Date(b.created_at).toLocaleString('en-IN',
+                { day: 'numeric', month: 'short', year: 'numeric',
+                  hour: 'numeric', minute: '2-digit', hour12: true }) %></td>
+          <td><%= b.customer_name || 'Walk-in' %></td>
+          <td><%= b.item_count %></td>
+          <td>₹<%= Number(b.total).toFixed(2) %></td>
+          <td><a href="/bills/<%= b.id %>" class="btn btn-sm">View</a></td>
+        </tr>
+      <% }); %>
+      <% if (bills.length === 0) { %>
+        <tr><td colspan="6">No bills yet.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

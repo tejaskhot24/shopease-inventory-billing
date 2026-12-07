@@ -1,6 +1,16 @@
 // Handles billing-related HTTP requests.
 const billModel = require('../models/billModel');
 
+// Shows the sales history page: all bills, newest first.
+async function list(req, res, next) {
+  try {
+    const bills = await billModel.getAllBills();
+    res.render('bills/history', { bills, title: 'Sales History' });
+  } catch (err) {
+    next(err);
+  }
+}
+
 // Shows the "new bill" page with a dropdown of in-stock products.
 async function newBill(req, res, next) {
   try {
@@ -52,4 +62,4 @@ async function show(req, res, next) {
   }
 }
 
-module.exports = { newBill, create, show };
+module.exports = { list, newBill, create, show };

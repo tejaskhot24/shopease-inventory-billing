@@ -76,6 +76,17 @@ async function createBill(customerName, items) {
   }
 }
 
+// Returns all bills newest-first, each with its number of line items.
+async function getAllBills() {
+  const [rows] = await pool.query(
+    `SELECT b.id, b.customer_name, b.total, b.created_at,
+            (SELECT COUNT(*) FROM bill_items bi WHERE bi.bill_id = b.id) AS item_count
+     FROM bills b
+     ORDER BY b.created_at DESC, b.id DESC`
+  );
+  return rows;
+}
+
 // Returns a bill plus its items (with product names), or null if not found.
 async function getBillById(id) {
   const [billRows] = await pool.query('SELECT * FROM bills WHERE id = ?', [id]);
@@ -92,4 +103,4 @@ async function getBillById(id) {
   return { bill: billRows[0], items };
 }
 
-module.exports = { getProductsInStock, createBill, getBillById };
+module.exports = { getProductsInStock, createBill, getBillById, getAllBills };
