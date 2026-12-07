@@ -17,4 +17,42 @@ async function getAllProducts(search = '') {
   return rows;
 }
 
-module.exports = { getAllProducts };
+// Returns one product by id, or null if it doesn't exist.
+async function getProductById(id) {
+  const [rows] = await pool.query('SELECT * FROM products WHERE id = ?', [id]);
+  return rows[0] || null;
+}
+
+// Inserts a new product and returns its new id.
+async function createProduct({ name, category, price, quantity, low_stock_threshold }) {
+  const [result] = await pool.query(
+    'INSERT INTO products (name, category, price, quantity, low_stock_threshold) VALUES (?, ?, ?, ?, ?)',
+    [name, category || null, price, quantity, low_stock_threshold]
+  );
+  return result.insertId;
+}
+
+// Updates an existing product's fields.
+async function updateProduct(id, { name, category, price, quantity, low_stock_threshold }) {
+  await pool.query(
+    'UPDATE products SET name = ?, category = ?, price = ?, quantity = ?, low_stock_threshold = ? WHERE id = ?',
+    [name, category || null, price, quantity, low_stock_threshold, id]
+  );
+}
+
+// Deletes a product. Throws a friendly error if it has sales history
+// (MySQL error 1451 = foreign key constraint fails because bill_items reference it).
+async function deleteProduct(id) {
+  try {
+    await pool.query('DELETE FROM products WHERE id = ?', [id]);
+  } catch (err) {
+    if (err.errno === 1451) {
+      const friendly = new Error("This product has sales history and can't be deleted.");
+      friendly.isFkError = true;
+      throw friendly;
+    }
+    throw err;
+  }
+}
+
+module.exports = { getAllProducts, getProductById, createProduct, updateProduct, deleteProduct };
