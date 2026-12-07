@@ -11,4 +11,45 @@ async function newBill(req, res, next) {
   }
 }
 
-module.exports = { newBill };
+// Saves a submitted bill. cartData is a JSON string like
+// [{"product_id":3,"quantity":2}] written by billing.js.
+async function create(req, res, next) {
+  let items;
+  try {
+    items = JSON.parse(req.body.cartData || '[]');
+  } catch (e) {
+    req.flash('error', 'Invalid bill data.');
+    return res.redirect('/bills/new');
+  }
+
+  if (!Array.isArray(items) || items.length === 0) {
+    req.flash('error', 'Cannot generate an empty bill.');
+    return res.redirect('/bills/new');
+  }
+
+  try {
+    const billId = await billModel.createBill(req.body.customer_name, items);
+    req.flash('success', 'Bill generated.');
+    res.redirect(`/bills/${billId}`);
+  } catch (err) {
+    // err.message is shop-friendly, e.g. "Insufficient stock for Cooking Oil 1L (available: 3)"
+    req.flash('error', err.message);
+    res.redirect('/bills/new');
+  }
+}
+
+// Shows the printable bill detail page.
+async function show(req, res, next) {
+  try {
+    const data = await billModel.getBillById(req.params.id);
+    if (!data) {
+      req.flash('error', 'Bill not found.');
+      return res.redirect('/bills');
+    }
+    res.render('bills/detail', { ...data, title: `Bill #${data.bill.id}` });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { newBill, create, show };

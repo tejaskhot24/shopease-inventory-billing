@@ -1,4 +1,4 @@
-// SQL for bills and bill_items lives here (billing logic added in Phase 6).
+// SQL for bills and bill_items lives here.
 const pool = require('../config/db');
 
 // Returns products that have stock, for the billing page dropdown.
@@ -9,4 +9,87 @@ async function getProductsInStock() {
   return rows;
 }
 
-module.exports = { getProductsInStock };
+// Creates a bill inside ONE transaction on a dedicated connection.
+// Steps: lock each product row (FOR UPDATE), verify stock, compute the
+// total from DATABASE prices (never trust the browser), insert the bill
+// and its items, decrement stock, then commit. Any error rolls everything back.
+// Returns the new bill id.
+async function createBill(customerName, items) {
+  const conn = await pool.getConnection(); // dedicated connection for the transaction
+  try {
+    await conn.beginTransaction();
+
+    let total = 0;
+    const billItems = []; // collected with DB prices for the insert below
+
+    // Lock and validate each product, one at a time
+    for (const item of items) {
+      const productId = Number(item.product_id);
+      const quantity = Number(item.quantity);
+
+      // FOR UPDATE locks the row so two billers can't oversell the same stock
+      const [rows] = await conn.query(
+        'SELECT id, name, price, quantity FROM products WHERE id = ? FOR UPDATE',
+        [productId]
+      );
+      const product = rows[0];
+
+      if (!product) throw new Error('Product not found.');
+      if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Invalid quantity.');
+      if (product.quantity < quantity) {
+        // mysql2 returns DECIMAL as a string - convert before comparing/printing
+        throw new Error(`Insufficient stock for ${product.name} (available: ${Number(product.quantity)})`);
+      }
+
+      const price = Number(product.price); // price from DB, not from the browser
+      total += price * quantity;
+      billItems.push({ product_id: productId, quantity, price_at_sale: price });
+    }
+
+    // Insert the bill header
+    const [billResult] = await conn.query(
+      'INSERT INTO bills (customer_name, total) VALUES (?, ?)',
+      [customerName || null, total.toFixed(2)]
+    );
+    const billId = billResult.insertId;
+
+    // Insert each bill line with the price snapshot at sale time
+    for (const item of billItems) {
+      await conn.query(
+        'INSERT INTO bill_items (bill_id, product_id, quantity, price_at_sale) VALUES (?, ?, ?, ?)',
+        [billId, item.product_id, item.quantity, item.price_at_sale]
+      );
+      // Deduct the sold quantity from stock
+      await conn.query(
+        'UPDATE products SET quantity = quantity - ? WHERE id = ?',
+        [item.quantity, item.product_id]
+      );
+    }
+
+    await conn.commit();
+    return billId;
+  } catch (err) {
+    await conn.rollback(); // undo everything if any step failed
+    throw err;
+  } finally {
+    conn.release(); // always return the connection to the pool
+  }
+}
+
+// Returns a bill plus its items (with product names), or null if not found.
+async function getBillById(id) {
+  const [billRows] = await pool.query('SELECT * FROM bills WHERE id = ?', [id]);
+  if (billRows.length === 0) return null;
+
+  const [items] = await pool.query(
+    `SELECT bi.quantity, bi.price_at_sale, p.name
+     FROM bill_items bi
+     JOIN products p ON p.id = bi.product_id
+     WHERE bi.bill_id = ?`,
+    [id]
+  );
+
+  return { bill: billRows[0], items };
+}
+
+module.exports = { getProductsInStock, createBill, getBillById };
