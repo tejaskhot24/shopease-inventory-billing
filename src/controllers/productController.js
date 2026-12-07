@@ -25,6 +25,11 @@ function parseProduct(body) {
   };
 }
 
+// Returns true if the :id param is a plain number (guards against /products/abc/edit).
+function isValidId(id) {
+  return /^\d+$/.test(id);
+}
+
 // Shows the product list page, with optional ?search= filter.
 async function list(req, res, next) {
   try {
@@ -63,6 +68,7 @@ async function create(req, res, next) {
 
 // Shows the "edit product" form pre-filled with existing values.
 async function editForm(req, res, next) {
+  if (!isValidId(req.params.id)) return res.status(404).render('404');
   try {
     const product = await productModel.getProductById(req.params.id);
     if (!product) return res.status(404).render('404');
@@ -74,6 +80,7 @@ async function editForm(req, res, next) {
 
 // Updates an existing product.
 async function update(req, res, next) {
+  if (!isValidId(req.params.id)) return res.status(404).render('404');
   const error = validateProduct(req.body);
   if (error) {
     res.locals.error = [error];
@@ -91,6 +98,7 @@ async function update(req, res, next) {
 
 // Deletes a product, with a friendly message if it has sales history.
 async function remove(req, res, next) {
+  if (!isValidId(req.params.id)) return res.status(404).render('404');
   try {
     await productModel.deleteProduct(req.params.id);
     req.flash('success', 'Product deleted.');

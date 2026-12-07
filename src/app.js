@@ -39,10 +39,10 @@ app.use('/bills', require('./routes/bills'));
 // app.use('/bills', require('./routes/bills'));
 // app.use('/', require('./routes/dashboard'));
 
-// 404 for anything not matched
-app.use((req, res) => {
-  res.status(404).render('404');
-});
+// 404 for anything not matched, then the central error handler (must be last)
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+app.use(notFound);
+app.use(errorHandler);
 
 // ---------- Start ----------
 app.listen(PORT, () => {

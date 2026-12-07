@@ -50,6 +50,10 @@ async function create(req, res, next) {
 
 // Shows the printable bill detail page.
 async function show(req, res, next) {
+  if (!/^\d+$/.test(req.params.id)) {
+    req.flash('error', 'Bill not found.');
+    return res.redirect('/bills');
+  }
   try {
     const data = await billModel.getBillById(req.params.id);
     if (!data) {
