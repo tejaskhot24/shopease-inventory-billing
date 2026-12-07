@@ -31,9 +31,7 @@ app.use((req, res, next) => {
 });
 
 // ---------- Routes ----------
-app.get('/', (req, res) => {
-  res.render('dashboard'); // placeholder home page (real dashboard comes in Phase 8)
-});
+app.use('/', require('./routes/dashboard'));
 
 // Routes will be added in later phases:
 app.use('/products', require('./routes/products'));

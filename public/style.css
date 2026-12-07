@@ -74,6 +74,23 @@ input, select, textarea {
 }
 input[type="checkbox"] { width: auto; }
 
+/* ---------- Dashboard ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.stat-card { text-align: center; }
+.stat-card h3 { font-size: 0.9rem; color: #666; font-weight: normal; }
+.stat-value { font-size: 1.8rem; font-weight: bold; color: #2c3e50; margin-top: 0.4rem; }
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+.dashboard-grid h2 { font-size: 1.1rem; margin-bottom: 0.6rem; }
+
 /* ---------- Search ---------- */
 .search-form { display: flex; gap: 0.5rem; margin: 1rem 0; }
 .search-form input { max-width: 300px; }

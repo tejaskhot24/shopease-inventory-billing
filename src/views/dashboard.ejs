@@ -1,10 +1,67 @@
 <%- include('partials/header') %>
 
-<div class="card">
-  <h1>ShopEase</h1>
-  <p>Inventory and billing for your small shop.</p>
-  <p>This is the dashboard placeholder. Products, billing and reports
-     will appear here in later phases.</p>
+<!-- Today's summary cards -->
+<div class="stats">
+  <div class="card stat-card">
+    <h3>Today's Sales</h3>
+    <p class="stat-value">₹<%= Number(summary.total_sales).toFixed(2) %></p>
+  </div>
+  <div class="card stat-card">
+    <h3>Bills Today</h3>
+    <p class="stat-value"><%= summary.bill_count %></p>
+  </div>
+  <div class="card stat-card">
+    <h3>Low-Stock Items</h3>
+    <p class="stat-value"><%= lowStock.length %></p>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- Low stock alerts -->
+  <div class="card">
+    <h2>Low Stock Alerts</h2>
+    <% if (lowStock.length === 0) { %>
+      <p>All products are well stocked.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Qty</th><th>Threshold</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% lowStock.forEach(function(p) { %>
+            <tr class="low-stock">
+              <td><%= p.name %></td>
+              <td><%= p.quantity %></td>
+              <td><%= p.low_stock_threshold %></td>
+              <td><a href="/products/<%= p.id %>/edit" class="btn btn-sm">Edit</a></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+
+  <!-- Top sellers -->
+  <div class="card">
+    <h2>Top 5 Selling Items</h2>
+    <% if (topSellers.length === 0) { %>
+      <p>No sales yet. Generate a bill to see top sellers here.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Qty Sold</th></tr>
+        </thead>
+        <tbody>
+          <% topSellers.forEach(function(t) { %>
+            <tr>
+              <td><%= t.name %></td>
+              <td><%= Number(t.sold) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
 </div>
 
 <%- include('partials/footer') %>

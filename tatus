@@ -1,7 +1,0 @@
-[33mab0e555[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m feat: add bill creation with transactional stock deduction
-[33m6436b50[m feat: add billing page with cart and live total
-[33mc0ba18b[m feat: add product create, edit and delete with validation and flash messages
-[33m08c174d[m feat: add product list page with search and low-stock highlighting
-[33m8963ccd[m feat: add database schema, seed data and connection test
-[33mc3b6fd5[m chore: initialize project structure and express app
-[33mb53f290[m Initial commit
