@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' | ' : '' %>ShopEase</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar no-print">
+    <a href="/" class="brand">ShopEase</a>
+    <div class="nav-links">
+      <a href="/">Dashboard</a>
+      <a href="/products">Products</a>
+      <a href="/bills/new">New Bill</a>
+      <a href="/bills">Sales History</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <% if (success && success.length) { %>
+      <div class="flash flash-success"><%= success %></div>
+    <% } %>
+    <% if (error && error.length) { %>
+      <div class="flash flash-error"><%= error %></div>
+    <% } %>
