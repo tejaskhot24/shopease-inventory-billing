@@ -10,22 +10,32 @@ async function getProductsInStock() {
 }
 
 // Creates a bill inside ONE transaction on a dedicated connection.
-// Steps: lock each product row (FOR UPDATE), verify stock, compute the
-// total from DATABASE prices (never trust the browser), insert the bill
-// and its items, decrement stock, then commit. Any error rolls everything back.
-// Returns the new bill id.
+// Steps: merge duplicate lines, lock each product row (FOR UPDATE) in a fixed
+// order, verify stock, compute the total from DATABASE prices (never trust
+// the browser), insert the bill and its items, decrement stock, then commit.
+// Any error rolls everything back. Returns the new bill id.
 async function createBill(customerName, items) {
   const conn = await pool.getConnection(); // dedicated connection for the transaction
   try {
     await conn.beginTransaction();
 
+    // Merge duplicate product lines (sum quantities) and sort by product_id.
+    // Sorting means concurrent bills always lock rows in the same order,
+    // which avoids deadlocks between two transactions.
+    const merged = new Map(); // product_id -> total quantity
+    for (const item of items) {
+      const id = Number(item.product_id);
+      const qty = Number(item.quantity);
+      merged.set(id, (merged.get(id) || 0) + qty);
+    }
+    const sortedIds = [...merged.keys()].sort((a, b) => a - b);
+
     let total = 0;
     const billItems = []; // collected with DB prices for the insert below
 
     // Lock and validate each product, one at a time
-    for (const item of items) {
-      const productId = Number(item.product_id);
-      const quantity = Number(item.quantity);
+    for (const productId of sortedIds) {
+      const quantity = merged.get(productId);
 
       // FOR UPDATE locks the row so two billers can't oversell the same stock
       const [rows] = await conn.query(
@@ -34,11 +44,15 @@ async function createBill(customerName, items) {
       );
       const product = rows[0];
 
-      if (!product) throw new Error('Product not found.');
-      if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Invalid quantity.');
+      // Errors the shopkeeper can act on get isUserError so the controller
+      // can show them; unexpected DB errors stay hidden.
+      const userError = (msg) => { const e = new Error(msg); e.isUserError = true; return e; };
+
+      if (!product) throw userError('Product not found.');
+      if (!Number.isInteger(quantity) || quantity < 1) throw userError('Invalid quantity.');
       if (product.quantity < quantity) {
         // mysql2 returns DECIMAL as a string - convert before comparing/printing
-        throw new Error(`Insufficient stock for ${product.name} (available: ${Number(product.quantity)})`);
+        throw userError(`Insufficient stock for ${product.name} (available: ${Number(product.quantity)})`);
       }
 
       const price = Number(product.price); // price from DB, not from the browser

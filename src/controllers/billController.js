@@ -37,13 +37,26 @@ async function create(req, res, next) {
     return res.redirect('/bills/new');
   }
 
+  // customer_name column is VARCHAR(100) - reject anything longer
+  const customerName = (req.body.customer_name || '').trim();
+  if (customerName.length > 100) {
+    req.flash('error', 'Customer name must be 100 characters or fewer.');
+    return res.redirect('/bills/new');
+  }
+
   try {
-    const billId = await billModel.createBill(req.body.customer_name, items);
+    const billId = await billModel.createBill(customerName, items);
     req.flash('success', 'Bill generated.');
     res.redirect(`/bills/${billId}`);
   } catch (err) {
-    // err.message is shop-friendly, e.g. "Insufficient stock for Cooking Oil 1L (available: 3)"
-    req.flash('error', err.message);
+    // User-friendly errors (bad stock, bad quantity) are safe to show;
+    // anything else is logged and hidden so internals never leak.
+    if (err.isUserError) {
+      req.flash('error', err.message);
+    } else {
+      console.error(err);
+      req.flash('error', 'Could not generate the bill. Please try again.');
+    }
     res.redirect('/bills/new');
   }
 }

@@ -3,13 +3,22 @@ const productModel = require('../models/productModel');
 
 // Validates the product form fields. Returns an error message or null.
 function validateProduct(body) {
-  const { name, price, quantity, low_stock_threshold } = body;
+  const { name, category, price, quantity, low_stock_threshold } = body;
 
   if (!name || !name.trim()) return 'Product name is required.';
-  if (price === '' || isNaN(Number(price)) || Number(price) < 0) return 'Price must be a number >= 0.';
-  if (!Number.isInteger(Number(quantity)) || Number(quantity) < 0) return 'Quantity must be a whole number >= 0.';
-  if (!Number.isInteger(Number(low_stock_threshold)) || Number(low_stock_threshold) < 0)
-    return 'Low-stock threshold must be a whole number >= 0.';
+  if (name.trim().length > 100) return 'Product name must be 100 characters or fewer.';
+  if (category && category.trim().length > 50) return 'Category must be 50 characters or fewer.';
+  if (price === '' || isNaN(Number(price)) || Number(price) < 0 || Number(price) > 99999999.99)
+    return 'Price must be a number between 0 and 99,999,999.99.';
+  if (quantity === '' || quantity === undefined || quantity === null)
+    return 'Quantity is required.';
+  if (!Number.isInteger(Number(quantity)) || Number(quantity) < 0 || Number(quantity) > 1000000)
+    return 'Quantity must be a whole number between 0 and 1,000,000.';
+  if (low_stock_threshold === '' || low_stock_threshold === undefined || low_stock_threshold === null)
+    return 'Low-stock threshold is required.';
+  if (!Number.isInteger(Number(low_stock_threshold)) || Number(low_stock_threshold) < 0 ||
+      Number(low_stock_threshold) > 1000000)
+    return 'Low-stock threshold must be a whole number between 0 and 1,000,000.';
 
   return null;
 }

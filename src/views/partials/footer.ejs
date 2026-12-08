@@ -3,10 +3,18 @@
     <p>ShopEase - simple inventory &amp; billing</p>
   </footer>
 
-  <!-- Flash alerts disappear automatically after 4 seconds -->
   <script>
+    // Ask for confirmation before submitting delete forms (name comes from data-name,
+    // so names with apostrophes or quotes can't break the JS string)
+    document.querySelectorAll('form.inline').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        if (!confirm('Delete "' + form.dataset.name + '"?')) e.preventDefault();
+      });
+    });
+
+    // Success alerts disappear automatically; error alerts stay until closed with x
     setTimeout(function () {
-      document.querySelectorAll('.alert').forEach(function (a) { a.remove(); });
+      document.querySelectorAll('.alert-success').forEach(function (a) { a.remove(); });
     }, 4000);
   </script>
 </body>

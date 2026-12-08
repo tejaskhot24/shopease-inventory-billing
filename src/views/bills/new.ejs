@@ -7,43 +7,64 @@
 
 <!-- Normal POST form; billing.js fills the hidden cartData input as JSON -->
 <form method="POST" action="/bills" id="bill-form" class="bill-grid">
-  <!-- Left card: customer + product picker -->
+  <!-- Left card: customer + searchable product table -->
   <div class="card">
     <h2>Bill Details</h2>
 
     <label for="customer_name">Customer name (optional)</label>
     <input type="text" id="customer_name" name="customer_name" placeholder="Walk-in customer">
 
-    <label for="product-select">Product</label>
-    <select id="product-select">
-      <option value="">-- Select product --</option>
-      <% products.forEach(function(p) { %>
-        <option value="<%= p.id %>" data-name="<%= p.name %>"
-                data-price="<%= p.price %>" data-stock="<%= p.quantity %>">
-          <%= p.name %> (Rs <%= Number(p.price).toFixed(2) %>, stock: <%= p.quantity %>)
-        </option>
-      <% }); %>
-    </select>
+    <% if (products.length === 0) { %>
+      <p class="muted" style="margin-top:16px;">No products in stock. Add products first.</p>
+    <% } else { %>
+      <label for="product-search">Products</label>
+      <input type="text" id="product-search" placeholder="Search products...">
 
-    <div class="bill-row">
-      <div>
-        <label for="quantity">Quantity</label>
-        <input type="number" id="quantity" min="1" value="1">
+      <p id="picker-error" class="form-error" style="display:none;"></p>
+
+      <div class="table-wrap product-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-check"></th>
+              <th>Name</th>
+              <th class="num">Price</th>
+              <th class="num">Stock</th>
+              <th class="num">Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% products.forEach(function(p) { %>
+              <tr class="product-row"
+                  data-id="<%= p.id %>" data-name="<%= p.name %>"
+                  data-price="<%= p.price %>" data-stock="<%= p.quantity %>">
+                <td class="col-check"><input type="checkbox" class="product-check"></td>
+                <td><%= p.name %></td>
+                <td class="num">₹<%= Number(p.price).toFixed(2) %></td>
+                <td class="num"><%= p.quantity %></td>
+                <td class="num">
+                  <input type="number" class="product-qty" min="1" max="<%= p.quantity %>" value="1">
+                </td>
+              </tr>
+            <% }); %>
+            <tr id="no-match-row" style="display:none;">
+              <td colspan="5" class="muted">No matching products</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div>
-        <button type="button" id="add-btn" class="btn">Add to bill</button>
-      </div>
-    </div>
+
+      <button type="button" id="add-selected-btn" class="btn" style="margin-top:12px;">
+        Add selected to bill
+      </button>
+    <% } %>
   </div>
 
   <!-- Right card: cart + total + generate -->
   <div class="card cart-card">
     <h2>Cart</h2>
     <div id="cart-list"></div>
-    <% if (products.length === 0) { %>
-      <p class="muted">No products in stock. Add products first.</p>
-    <% } %>
-    <p id="grand-total">Total: Rs 0.00</p>
+    <p id="grand-total">Total: ₹0.00</p>
 
     <input type="hidden" name="cartData" id="cart-data" value="[]">
     <button type="submit" id="generate-btn" class="btn" disabled>Generate Bill</button>

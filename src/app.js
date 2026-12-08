@@ -4,7 +4,6 @@ const express = require('express');
 const session = require('express-session');
 const flash = require('connect-flash');
 const methodOverride = require('method-override');
-const pool = require('./config/db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -32,12 +31,8 @@ app.use((req, res, next) => {
 
 // ---------- Routes ----------
 app.use('/', require('./routes/dashboard'));
-
-// Routes will be added in later phases:
 app.use('/products', require('./routes/products'));
 app.use('/bills', require('./routes/bills'));
-// app.use('/bills', require('./routes/bills'));
-// app.use('/', require('./routes/dashboard'));
 
 // 404 for anything not matched, then the central error handler (must be last)
 const { notFound, errorHandler } = require('./middleware/errorHandler');

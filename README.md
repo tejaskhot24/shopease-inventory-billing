@@ -116,7 +116,9 @@ and `npm run test:db` checks the database connection.
   form can never change what the customer pays.
 - **`price_at_sale`** – the price is copied onto each bill line at sale time,
   keeping old receipts accurate after price changes.
-- **Index on `products.name`** – speeds up the `LIKE` product search.
+- **Index on `products.name`** – helps exact-name lookups and `ORDER BY name`;
+  for large catalogs, a prefix search (`LIKE 'term%'`) or a FULLTEXT index
+  would be the next step for faster `LIKE '%term%'` searches.
 - **Parameterized queries everywhere** – all user input goes through `?`
   placeholders; nothing is concatenated into SQL, which prevents SQL injection.
 - **DECIMAL → Number()** – `mysql2` returns DECIMAL columns as strings, so all
