@@ -73,7 +73,7 @@ async function show(req, res, next) {
       req.flash('error', 'Bill not found.');
       return res.redirect('/bills');
     }
-    res.render('bills/detail', { ...data, title: `Bill #${data.bill.id}` });
+    res.render('bills/detail', { ...data, title: `Bill ${req.app.locals.formatBillNo(data.bill.id)}` });
   } catch (err) {
     next(err);
   }

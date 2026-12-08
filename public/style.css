@@ -290,8 +290,27 @@ input:focus, select:focus, textarea:focus {
 .receipt { max-width: 640px; margin: 0 auto; }
 .receipt-head { text-align: center; margin-bottom: 16px; }
 .receipt-head h1 { font-size: 1.5rem; color: var(--primary); }
-.receipt-meta { margin-bottom: 16px; }
-.receipt-meta td { border-bottom: none; padding: 4px 0; }
+/* Bill meta block (Bill No. / Date / Customer): centered, compact,
+   plain - no striping, hover or borders. Items table below is unaffected. */
+.receipt-meta {
+  width: auto;
+  margin: 0 auto 16px;
+}
+.receipt-meta th, .receipt-meta td {
+  /* border-bottom: none; */
+  padding: 4px 10px;
+  text-align: left;
+}
+.receipt-meta th {
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.receipt-meta tbody tr:nth-child(even),
+.receipt-meta tbody tr:hover { background: transparent; }
 .receipt-total td, .receipt-total th { font-size: 1.1rem; font-weight: 700; border-top: 2px solid var(--text); }
 .receipt-foot { text-align: center; color: var(--muted); margin-top: 16px; }
 .receipt-actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }

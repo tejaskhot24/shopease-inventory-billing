@@ -29,6 +29,10 @@ app.use((req, res, next) => {
   next();
 });
 
+// Shared helpers available in every EJS view (e.g. formatBillNo(bill.id))
+// Formats a bill id as "SE-0008" for display.
+app.locals.formatBillNo = (id) => 'SE-' + String(id).padStart(4, '0');
+
 // ---------- Routes ----------
 app.use('/', require('./routes/dashboard'));
 app.use('/products', require('./routes/products'));

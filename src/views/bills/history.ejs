@@ -21,7 +21,7 @@
       <table>
         <thead>
           <tr>
-            <th>Bill #</th>
+            <th>Bill No.</th>
             <th>Date &amp; Time</th>
             <th>Customer</th>
             <th class="num">Items</th>
@@ -32,7 +32,7 @@
         <tbody>
           <% bills.forEach(function(b) { %>
             <tr>
-              <td><%= b.id %></td>
+              <td><%= formatBillNo(b.id) %></td>
               <td><%= new Date(b.created_at).toLocaleString('en-IN',
                     { day: 'numeric', month: 'short', year: 'numeric',
                       hour: 'numeric', minute: '2-digit', hour12: true }) %></td>
