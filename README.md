@@ -18,7 +18,8 @@ multiple shops.
 - **Products** – list, search by name, add, edit, delete. Rows at or below the
   low-stock threshold are highlighted red. Deleting a product that already has
   sales is blocked with a friendly message (foreign key protection).
-- **Billing** – pick products, set quantities, see a live total, generate a
+- **Billing** – pick products from a searchable table with multi-select,
+  set quantities, see a live total, generate a
   printable bill. Stock is deducted automatically inside a database
   transaction, so two billers cannot oversell the same item.
 - **Low-stock alerts** – shown on the dashboard with a link to restock.
@@ -34,7 +35,7 @@ multiple shops.
 | Node.js + Express | Simple, readable server code; easy for a beginner to explain line by line. |
 | MySQL 8 (`mysql2/promise` pool) | Real relational data with transactions and foreign keys; `mysql2/promise` keeps the code async/await-friendly. |
 | EJS | Server-rendered HTML — no build step, no frontend framework, pages are just `.ejs` files. |
-| Plain CSS + ~70 lines of vanilla JS | Only the billing cart needs JavaScript; everything else is simple HTML/CSS. |
+| Plain CSS + about 130 lines of vanilla JS (including comments) | Only the billing page needs JavaScript; everything else is simple HTML/CSS. |
 | express-session + connect-flash | Flash messages for success/error feedback without extra pages. |
 | method-override | Lets HTML forms send PUT/DELETE using normal POST. |
 

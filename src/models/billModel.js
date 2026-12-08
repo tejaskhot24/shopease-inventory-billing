@@ -1,7 +1,7 @@
 // SQL for bills and bill_items lives here.
 const pool = require('../config/db');
 
-// Returns products that have stock, for the billing page dropdown.
+// Returns products that have stock, for the billing page's searchable product table.
 async function getProductsInStock() {
   const [rows] = await pool.query(
     'SELECT id, name, price, quantity FROM products WHERE quantity > 0 ORDER BY name'

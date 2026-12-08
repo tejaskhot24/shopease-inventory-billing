@@ -11,7 +11,7 @@ async function list(req, res, next) {
   }
 }
 
-// Shows the "new bill" page with a dropdown of in-stock products.
+// Shows the "new bill" page with a searchable product table of in-stock products.
 async function newBill(req, res, next) {
   try {
     const products = await billModel.getProductsInStock();
