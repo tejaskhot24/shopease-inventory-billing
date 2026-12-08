@@ -1,6 +1,6 @@
 # ShopEase
 
-Demo video: <paste link here>
+Demo video: https://drive.google.com/file/d/1MC-7aT6hlpq_aQpYoOBD92cvPGkc0g4_/view?usp=drivesdk
 
 ## Problem Statement
 
