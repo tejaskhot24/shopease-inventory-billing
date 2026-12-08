@@ -12,6 +12,7 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  allowPublicKeyRetrieval: true, // fixes MySQL 8.0 caching_sha2_password error
 });
 
 module.exports = pool;
